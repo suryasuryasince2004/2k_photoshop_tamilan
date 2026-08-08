@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Elegant Invitation</title>
+    <style>
+        /* --- RESET & LAYOUT --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+
+        body {
+            background-color: #1e1b18; /* Dark elegant background */
+            display: flex;
+            flex-direction: column; /* Allows content to flow downwards stacked */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            perspective: 1200px; /* Essential for 3D door swing */
+        }
+
+        /* --- STABLE CONTAINER --- */
+        .door-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            height: 600px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            overflow: visible; 
+        }
+
+        /* --- INSIDE ACTUAL INVITATION --- */
+        .reveal-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 50px 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: #fffcf7; 
+            border-radius: 12px;
+            z-index: 1;
+            
+            /* Decorative frame */
+            border: 2px solid #d4af37;
+            outline: 1px solid #d4af37;
+            outline-offset: -12px;
+        }
+
+        /* Invitation Typography */
+        .greeting {
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #aa8410;
+            margin-bottom: 25px;
+        }
+
+        .main-title {
+            font-size: 2.6rem;
+            color: #2c2520;
+            font-weight: 300;
+            line-height: 1.3;
+            margin-bottom: 25px;
+        }
+
+        .separator {
+            width: 60px;
+            height: 1px;
+            background: #d4af37;
+            margin-bottom: 25px;
+        }
+
+        .event-details {
+            font-size: 1.1rem;
+            color: #4e443c;
+            line-height: 1.8;
+        }
+
+        .date-badge {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #aa8410;
+            letter-spacing: 3px;
+            margin: 25px 0;
+        }
+
+        /* --- 3D DOUBLE DOORS --- */
+        .door {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background-color: #4a2c1b; /* Rich mahogany wood color */
+            
+            /* Realistic wood panel styling using gradients */
+            background-image: 
+                linear-gradient(90deg, rgba(0,0,0,0.15) 0%, transparent 10%, transparent 90%, rgba(0,0,0,0.3) 100%),
+                linear-gradient(rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.1) 100%);
+            
+            z-index: 10;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            
+            /* Inner door trim molding */
+            border: 8px solid #362013;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Left Door - Hinged on Left Side */
+        .door.left {
+            left: 0;
+            transform-origin: left center;
+            justify-content: flex-end;
+            border-right: 2px solid #25160d;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+            /* Opens immediately on click */
+            transition-delay: 0s; 
+        }
+
+        /* Right Door - Hinged on Right Side */
+        .door.right {
+            right: 0;
+            transform-origin: right center;
+            justify-content: flex-start;
+            border-left: 2px solid #25160d;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+            /* Delays the right door opening when the 'is-open' class is added */
+            transition-delay: 0.4s; 
+        }
+
+        /* Gold Door Handles */
+        .handle {
+            width: 14px;
+            height: 70px;
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .door.left .handle {
+            margin-right: 15px;
+        }
+
+        .door.right .handle {
+            margin-left: 15px;
+        }
+
+        /* --- FIXED TEXT BELOW THE CONTAINER --- */
+        .click-prompt {
+            margin-top: 25px; /* Pushes it clearly below the door container */
+            text-align: center;
+            color: #e5cc7f; /* Warm golden color */
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: opacity 0.4s, transform 0.4s;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); opacity: 0.7; }
+            50% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* --- DOOR OPENING TRIPPED STATES --- */
+        .door-container.is-open .door.left {
+            transform: rotateY(-130deg);
+            /* When closing, the left door waits for the right door to shut first */
+            transition-delay: 0.4s; 
+        }
+
+        .door-container.is-open .door.right {
+            transform: rotateY(130deg);
+            /* When closing, the right door closes first instantly */
+            transition-delay: 0s; 
+        }
+
+        /* Hides and shrinks the bottom text when opened */
+        .door-container.is-open + .click-prompt {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="door-container" id="invitationDoorFrame">
+        
+        <div class="door left">
+            <div class="handle"></div>
+        </div>
+
+        <div class="door right">
+            <div class="handle"></div>
+        </div>
+
+        <div class="reveal-card">
+            <div class="greeting">online invitation testing</div>
+            
+            <div class="separator"></div>
+            
+            <h1 class="main-title">New online <br>invitations</h1>
+            
+            <div class="event-details">
+                <p>By 2k_photoshop_tamilan,</p>
+                <p>invite your friends with these unique invites.</p>
+            </div>
+            
+            <div class="date-badge">
+                @2k_photoshop_tamilan
+            </div>
+            
+            <div class="event-details" style="font-size: 0.95rem; color: #6e6053;">
+                <p><strong>DM for details</strong></p>
+                <p>get your invitation like this with us</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="click-prompt">
+        ✨ Tap Doors To Enter ✨
+    </div>
+
+    <script>
+        const frame = document.getElementById('invitationDoorFrame');
+        frame.addEventListener('click', () => {
+            frame.classList.toggle('is-open');
+        });
+    </script>
+
+</body>
+</html>
